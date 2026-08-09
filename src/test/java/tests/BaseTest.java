@@ -1,6 +1,7 @@
 package tests;
 
 import com.codeborne.selenide.Configuration;
+import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.logevents.SelenideLogger;
 import config.WebConfig;
 import helpers.Attach;
@@ -63,18 +64,27 @@ public class BaseTest {
 
     @AfterEach
     void addAttachments() {
+        String sessionId = null;
+
         try {
             if (hasWebDriverStarted()) {
                 Attach.screenshotAs("Last screenshot");
                 Attach.pageSource();
                 Attach.browserConsoleLogs();
+
                 if (Configuration.remote != null) {
-                    Attach.addVideo();
+                    // Запоминаем sessionId до закрытия драйвера
+                    sessionId = Selenide.sessionId().toString();
                 }
             }
         } finally {
             SelenideLogger.removeListener("AllureSelenide");
-            closeWebDriver();
+            closeWebDriver(); // Закрываем драйвер -> Selenoid завершает и сохраняет видео
+        }
+
+        // Прикрепляем видео ПОСЛЕ закрытия драйвера
+        if (sessionId != null) {
+            Attach.addVideo(sessionId);
         }
     }
 }
