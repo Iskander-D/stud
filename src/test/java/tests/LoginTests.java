@@ -69,6 +69,7 @@ public class LoginTests extends BaseTest {
         step("Проверить отображение поля Confirmation code", () -> {
             forgotPasswordPage.checkConfirmationCodeIsVisible();
         });
+        try { Thread.sleep(5000); } catch (InterruptedException e) { }
     }
 
     @Test
@@ -85,5 +86,6 @@ public class LoginTests extends BaseTest {
         step("Проверить заголовок Sign Up Account", () -> {
             signUpPage.checkPageTitle();
         });
+        try { Thread.sleep(5000); } catch (InterruptedException e) { }
     }
 }
