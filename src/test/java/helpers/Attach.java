@@ -20,7 +20,7 @@ public class Attach {
         return ((TakesScreenshot) getWebDriver()).getScreenshotAs(OutputType.BYTES);
     }
 
-    @Attachment(value = "Page source", type = "text/html")
+    @Attachment(value = "Page source", type = "text/plain")
     public static byte[] pageSource() {
         return getWebDriver().getPageSource().getBytes(StandardCharsets.UTF_8);
     }
@@ -31,26 +31,22 @@ public class Attach {
     }
 
     public static void browserConsoleLogs() {
-        try {
-            attachAsText(
-                    "Browser console logs",
-                    String.join("\n", Selenide.getWebDriverLogs(BROWSER))
-            );
-        } catch (Exception e) {
-            attachAsText("Browser console logs", "Could not retrieve browser logs: " + e.getMessage());
-        }
+        attachAsText(
+                "Browser console logs",
+                String.join("\n", Selenide.getWebDriverLogs(BROWSER))
+        );
     }
 
     @Attachment(value = "Video", type = "text/html", fileExtension = ".html")
-    public static String addVideo(String sessionId) {
+    public static String addVideo() {
         return "<html><body><video width='100%' height='100%' controls autoplay><source src='"
-                + getVideoUrl(sessionId)
+                + getVideoUrl()
                 + "' type='video/mp4'></video></body></html>";
     }
 
-    public static URL getVideoUrl(String sessionId) {
+    public static URL getVideoUrl() {
         String selenoidBaseUrl = System.getProperty("selenoidBaseUrl", "selenoid.autotests.cloud");
-        String videoUrl = "https://" + selenoidBaseUrl + "/video/" + sessionId + ".mp4";
+        String videoUrl = "https://" + selenoidBaseUrl + "/video/" + sessionId() + ".mp4";
         try {
             return new URL(videoUrl);
         } catch (MalformedURLException e) {
