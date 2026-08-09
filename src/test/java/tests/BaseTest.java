@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.chrome.ChromeOptions;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import static com.codeborne.selenide.Selenide.closeWebDriver;
@@ -37,17 +38,26 @@ public class BaseTest {
 
         ChromeOptions options = new ChromeOptions();
 
+        // 1. Обязательные аргументы для Chrome в контейнерах Docker/Selenoid
         options.addArguments("--lang=en-US");
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+        options.addArguments("--disable-gpu");
+        options.addArguments("--window-size=1920,1080");
+
         options.setExperimentalOption(
                 "prefs",
                 Map.of("intl.accept_languages", "en-US,en")
         );
 
+        // 2. Настройки Selenoid с явным разрешением виртуального экрана
         if (Configuration.remote != null) {
-            options.setCapability("selenoid:options", Map.of(
-                    "enableVNC", true,
-                    "enableVideo", true
-            ));
+            Map<String, Object> selenoidOptions = new HashMap<>();
+            selenoidOptions.put("enableVNC", true);
+            selenoidOptions.put("enableVideo", true);
+            selenoidOptions.put("screenResolution", "1920x1080x24"); // Передаем глубину цвета для Xvfb
+
+            options.setCapability("selenoid:options", selenoidOptions);
         }
 
         Configuration.browserCapabilities = options;
